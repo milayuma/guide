@@ -95,3 +95,9 @@ table.plain{font-size:16px;table-layout:fixed;overflow-wrap:break-word;hyphens:a
 }
 @media(prefers-reduced-motion:reduce){.plus{transition:none}}
 @media print{.exit,.menu,.tabs,.toc,.foot,.more,.draft{display:none}}
+/* красный блок: только для того, что ломает весь план */
+.text blockquote{margin:0 0 18px;padding:20px 24px;background:#FCE9E5;border:2px solid #C4513F;border-radius:4px}
+.text blockquote p{margin:0}.text blockquote p:first-child{color:#A8392A;font-size:22px;line-height:1.25;margin-bottom:8px}
+/* ссылка на чужой гайд, который стоит прочитать целиком */
+.look{display:block;margin:28px 0;padding:22px 24px;background:var(--pale);border-radius:4px}.look b,.look span{display:block}.look b{font-size:20px}.look span{margin:6px 0 14px}
+.look a{display:inline-block;padding:11px 18px;background:var(--ink);color:#fff;text-decoration:none;border-radius:4px;font-weight:600}.look a:hover{color:#fff;background:#4A4866}
