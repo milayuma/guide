@@ -19,6 +19,7 @@ def rudate(iso):
 def typo(s):
     """Неразрывные пробелы после коротких слов и тире в диапазонах."""
     s = re.sub(r"(?<=\d)-(?=\d)", "\u2060–\u2060", s) if not re.search(r"https?:|BOE-|\d{3} \d{2}|EA00", s) else s
+    s = re.sub(r"(?<!\d)(\d{1,3}) (?=\d{3}(?:[ \u00a0]€))", "\\1\u00a0", s).replace(" €", "\u00a0€")
     pat = r"(?i)(^|[\s(«\u00a0])(в|и|с|к|о|у|а|на|по|за|от|до|из|не|ни|но|об|ли|же|для|без|при)\s+(?=\S)"
     for _ in range(2):
         s = re.sub(pat, lambda m: f"{m[1]}{m[2]}\u00a0", s)
@@ -150,7 +151,8 @@ def art_html(a):
             for h, td in zip(heads, tr.find_all("td")):
                 if h:
                     td["data-label"] = h
-        t["class"] = "cards" if len(heads) > 3 else "plain"
+        long = max((len(td.get_text()) for td in t.find_all("td")), default=0)
+        t["class"] = "cards" if len(heads) > 3 or (len(heads) == 3 and long > 45) else "plain"
     done = set()
     for n in list(rest.find_all(string=True)):
         if n.find_parent(["a", "h2", "th", "td", "strong"]):
