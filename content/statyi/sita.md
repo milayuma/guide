@@ -2,7 +2,7 @@
 title: Как поймать ситу
 about: Способы записи в полицию и что делать, если мест нет
 stage: podayu
-order: 11
+order: 12
 checked: 2026-12-25
 lawyer: нет
 ---
