@@ -140,10 +140,10 @@ def art_html(a):
                 l["href"] = u[:-3] + ".html"
             elif u.startswith("http"):
                 l["rel"] = "noreferrer"
-                name = next((v for k, v in S["sources"].items() if k in u), None)
+                name = None if u in S["links"] else next((v for k, v in S["sources"].items() if k in u), None)
                 if name and (name, u) not in src:
                     src.append((name, u))
-                elif not name and "forms.gle" not in u:
+                elif not name and "forms.gle" not in u and not any(k in u for k in S["links"]):
                     print("нет названия источника:", a["slug"], u)
     for t in rest.find_all("table"):
         heads = [th.get_text() for th in t.find_all("th")]
@@ -213,18 +213,21 @@ def build():
                 li += f'<li><a class="step" href="{"../statyi/" + a["slug"] + ".html" if a else S["guide"]}">{inner}</a></li>'
             steps = f'<ol class="steps">{li}</ol><h2 class="h small">Ещё по теме</h2>'
         lst = "".join(row(x, "../") for x in s["list"])
+        groups = "".join(f'<h2 class="h small">{E(g["title"])}</h2><ul class="rows">{"".join(row(x, "../") for x in g["list"])}</ul>' for g in s.get("groups", []))
+        lst = f'<ul class="rows">{lst}</ul>' if lst else ""
         aside = ""
         if s.get("bag"):
             bag = "".join(f'<label><input type="checkbox"><span>{E(b)}</span></label>' for b in S["bag"])
             aside = f'<aside class="note bag"><h2>Взять на интервью</h2><p data-count>Отмечайте, что уже собрали. Сайт ничего не запоминает.</p>{bag}</aside>'
         elif s["soon"]:
             aside = f'<aside class="note"><h2>Статьи в работе</h2><ul>{"".join(f"<li>{E(x)}</li>" for x in s["soon"])}</ul><p>Пока эти темы есть <a href="{S["guide"]}">в гайде Notion</a>. Смотрите там на даты: часть страниц старая.</p></aside>'
-        page(f'etap/{s["slug"]}.html', s["title"], f'<div class="wrap sec stage"><h1>{E(s["title"])}</h1><p class="big">{E(s["intro"])}</p><div class="cols"><div>{steps}<ul class="rows">{lst}</ul></div>{aside}</div></div>', desc=s["about"], stage=s["slug"])
+        page(f'etap/{s["slug"]}.html', s["title"], f'<div class="wrap sec stage"><h1>{E(s["title"])}</h1><p class="big">{E(s["intro"])}</p><div class="cols"><div{' class="groups"' if groups else ''}>{steps}{lst}{groups}</div>{aside}</div></div>', desc=s["about"], stage=s["slug"])
     # статьи
     for a in ART.values():
         short, body, toc, src = art_html(a)
         s = st[a["stage"]]
-        more = [x for x in ([y["article"] for y in s.get("steps", []) if y.get("article")] + s["list"]) if x != a["slug"]][:3]
+        group = next((g["list"] for g in s.get("groups", []) if a["slug"] in g["list"]), [])
+        more = [x for x in ([y["article"] for y in s.get("steps", []) if y.get("article")] + s["list"] + group) if x != a["slug"]][:3]
         tocs = f'<nav class="toc" aria-label="На этой странице"><h2>На этой странице</h2>{"".join(f"<a href=#{i}>{E(t)}</a>" for i, t in toc)}</nav>' if len(toc) > 2 else ""
         srcs = "".join(f'<li><a rel="noreferrer" href="{E(u)}">{E(n)}</a></li>' for n, u in dict((n, (n, u)) for n, u in src).values())
         lawyer = "Черновик. Сверено с источниками, юрист ещё не смотрел" if a["lawyer"] == "нет" else f'Проверил юрист: {E(a["lawyer"])}'
